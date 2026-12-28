@@ -58,3 +58,44 @@ on conflict (id) do nothing;
 
 -- After creating the Auth user, run this with the real UUID:
 -- insert into public.admin_users (user_id) values ('YOUR_AUTH_USER_UUID');
+
+-- Public profile-photo bucket. Uploads and changes are restricted to admins.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('portfolio-assets', 'portfolio-assets', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set
+  public = true,
+  file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+
+create policy "Public can view portfolio photos"
+on storage.objects for select to public
+using (bucket_id = 'portfolio-assets');
+
+create policy "Portfolio admins can upload photos"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'portfolio-assets' and exists (
+    select 1 from public.admin_users where user_id = auth.uid()
+  )
+);
+
+create policy "Portfolio admins can update photos"
+on storage.objects for update to authenticated
+using (
+  bucket_id = 'portfolio-assets' and exists (
+    select 1 from public.admin_users where user_id = auth.uid()
+  )
+)
+with check (
+  bucket_id = 'portfolio-assets' and exists (
+    select 1 from public.admin_users where user_id = auth.uid()
+  )
+);
+
+create policy "Portfolio admins can delete photos"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'portfolio-assets' and exists (
+    select 1 from public.admin_users where user_id = auth.uid()
+  )
+);
