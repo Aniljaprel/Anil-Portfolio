@@ -1,5 +1,5 @@
-// Supabase project settings. Keep the anon/public key here only; NEVER put a service_role key in frontend code.
+// Supabase project settings. The publishable key is safe for browser use when RLS policies are enabled.
 window.PORTFOLIO_CONFIG = {
-  supabaseUrl: "YOUR_SUPABASE_PROJECT_URL",
-  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY"
+  supabaseUrl: "https://shkiezlspndmuinffanu.supabase.co",
+  supabaseAnonKey: "sb_publishable_PjRSg30cOPQGsNagEaAEZA_5awwNKV6"
 };
